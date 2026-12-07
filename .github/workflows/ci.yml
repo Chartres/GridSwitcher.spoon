@@ -1,0 +1,19 @@
+# The one gate a single-file Hammerspoon Spoon can run off a Mac: init.lua must parse as Lua 5.4
+# (Hammerspoon's Lua). Behaviour needs Hammerspoon and a desktop; check it by hand (AGENTS.md).
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  syntax:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: sudo apt-get install -y -qq lua5.4
+      - run: luac5.4 -p init.lua
