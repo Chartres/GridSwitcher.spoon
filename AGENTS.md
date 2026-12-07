@@ -1,0 +1,32 @@
+# AGENTS.md — GridSwitcher.spoon
+
+The build/test/release contract for this repo. Keep every command copy-pasteable and current.
+Taste rules for every flywheel product: `flywheel/docs/standards/taste.md`.
+
+> One-liner: AltTab-style window switcher for Hammerspoon: a grid of live window previews.
+> Stack: one Lua file (`init.lua`), Hammerspoon's Lua 5.4 · Portfolio record: `flywheel/data/products/gridswitcher.json`
+
+## Build
+Nothing to build. The Spoon is the folder: `init.lua` plus this README.
+
+## Test
+```bash
+luac -p init.lua    # syntax (CI runs luac5.4 on Ubuntu, .github/workflows/ci.yml)
+```
+There are no automated behaviour tests: the switcher needs Hammerspoon, Accessibility and Screen
+Recording permissions on a Mac.
+
+## Run / verify a change in the real app
+```bash
+ln -sfn "$PWD" ~/.hammerspoon/Spoons/GridSwitcher.spoon
+```
+Then in `~/.hammerspoon/init.lua`: `hs.loadSpoon('GridSwitcher'); spoon.GridSwitcher:start()`, and
+reload Hammerspoon. Check Cmd+Tab (all windows), Option+Tab (current app, minimized included),
+Shift stepping backwards, mouse hover and click, Esc.
+
+## Release
+Users install from the `main` zip (README, Install). "Released" = the change is on `main` with
+green CI.
+
+## Done means
+Green CI · checked by hand in Hammerspoon · README updated if a key, option or install step changed.
