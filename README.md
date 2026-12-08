@@ -25,7 +25,7 @@ every feature here is in the box, MIT-licensed, forever.
 ## Install
 
 1. Install Hammerspoon: `brew install --cask hammerspoon`
-2. Download and unzip [GridSwitcher.spoon](https://github.com/Chartres/GridSwitcher.spoon/archive/refs/heads/main.zip), rename the folder to `GridSwitcher.spoon`, and double-click it (or place it in `~/.hammerspoon/Spoons/`)
+2. Download and unzip [GridSwitcher.spoon](https://github.com/letokruh/GridSwitcher.spoon/archive/refs/heads/main.zip), rename the folder to `GridSwitcher.spoon`, and double-click it (or place it in `~/.hammerspoon/Spoons/`)
 3. Add to `~/.hammerspoon/init.lua`:
 
 ```lua

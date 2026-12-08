@@ -7,7 +7,7 @@
 --- * Shift+Tab / tap Shift — step backwards; hold Shift to keep stepping
 --- * Click or hover+release to pick with the mouse; Esc cancels
 ---
---- Download: https://github.com/Chartres/GridSwitcher.spoon
+--- Download: https://github.com/letokruh/GridSwitcher.spoon
 
 local obj = {}
 obj.__index = obj
@@ -16,7 +16,7 @@ obj.name     = 'GridSwitcher'
 obj.version  = '1.0'
 obj.author   = 'Pavol Dravecky'
 obj.license  = 'MIT - https://opensource.org/licenses/MIT'
-obj.homepage = 'https://github.com/Chartres/GridSwitcher.spoon'
+obj.homepage = 'https://github.com/letokruh/GridSwitcher.spoon'
 
 -- appearance / behaviour (override before :start())
 obj.thumbW       = 320
