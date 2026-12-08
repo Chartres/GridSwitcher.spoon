@@ -17,6 +17,7 @@ so, and offers one move to choose or decline.
 |---|---|---|
 | Cicero, *De Oratore* II, the method of loci ([link](https://en.wikipedia.org/wiki/Method_of_loci)) | 55 BC | Memory holds things by their place. Proposal 1, option B: each window keeps its cell in the grid, so the hand learns where a window lives. |
 | Joey Scarr, Andy Cockburn and Carl Gutwin, "Supporting and Exploiting Spatial Memory in User Interfaces", *Foundations and Trends in HCI* 6 ([link](https://doi.org/10.1561/1100000046)) | 2013 | The research case for stable positions: people find items faster where the layout does not move. The same proposal. |
+| Max Wertheimer, "Untersuchungen zur Lehre von der Gestalt II", *Psychologische Forschung* 4 ([link](https://en.wikipedia.org/wiki/Principles_of_grouping)) | 1923 | Things near each other are seen as one group. Proposal 1, option C: the windows of one app share a row. |
 
 ## Refused
 
@@ -43,7 +44,19 @@ previous window. Every switch reorders the grid.
   closes; new windows take the next free cell; the highlight still starts on the previous
   window. Default stays front to back. Cost: about 30 lines in `init.lua` and a hand check in
   P1's journey.
-- **Recommendation:** A while it is parked. B is the move to pick if Pavol reopens it.
+- **Option C:** an option `obj.order = 'byApp'`: the windows of one app share a row, apps in
+  the order they were last used; the highlight still starts on the previous window. Cost: about
+  20 lines in `init.lua`. It helps P1, who thinks in windows of apps, and leaves P4's stepping as it is.
+- **Recommendation:** A while it is parked. B is the move to pick if Pavol reopens it: a hand can
+  learn where a window lives without looking, and the default order stays for everyone else.
+
+Considered and dropped, one line each:
+
+- Fewer cells, only the last nine windows (Hick, 1952): the reason to use the grid is the
+  window he means, which may be the tenth.
+- Typed search: AltTab Pro sells it (README, "Why GridSwitcher"); a copy of it would not be his.
+- Book-face titles: the panel sits on macOS chrome, and the system font is the convention there.
+- Hiding chat windows during focus hours: the switcher would decide what the user may reach.
 
 ## Visual signature
 
@@ -65,4 +78,5 @@ Constitution articles that bind it: VI, VIII.
 |---|---|---|---|
 | 2026-06-26 | soft-launch gate | Advance; position as the free alternative now that AltTab is freemium; publish to the Spoons registry | product record |
 | 2026-10-25 | soft-launch gate | Kill to maintain (not in the registry, 0 stars) | product record |
+| 2026-12-08 | the drafted file | "founder cases and signatures look ok"; refine through divergence, taste, precedents and the constitution, then merge | Proposal 1 stays proposed; option C and the dropped list added in that pass |
 | open | proposal 1 | not yet reviewed | this draft |
