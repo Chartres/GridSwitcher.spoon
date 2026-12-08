@@ -30,3 +30,7 @@ green CI.
 
 ## Done means
 Green CI · checked by hand in Hammerspoon · README updated if a key, option or install step changed.
+
+## Personas
+`docs/PERSONAS.md` holds the persona journeys; the hand check above walks P1, P2 and P4. A
+feature is buildable only when it names the persona journey it serves and the step it improves.
