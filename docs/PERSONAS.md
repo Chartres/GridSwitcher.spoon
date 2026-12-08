@@ -75,9 +75,7 @@ wants a previews grid without another menu-bar app.
   3. Grant Accessibility and Screen Recording in System Settings → Privacy & Security.
   4. Hold Cmd, press Tab.
 - **Done:** the grid shows live previews of his windows, and he quits AltTab.
-- **Watch for:** the README links the zip at `github.com/Chartres/GridSwitcher.spoon`; the
-  repo now lives at `letokruh/GridSwitcher.spoon` and the old URL works only through a 301
-  redirect (checked 2026-12-08); the unzipped folder is named `GridSwitcher.spoon-main` and
+- **Watch for:** the unzipped folder is named `GridSwitcher.spoon-main` and
   must be renamed; without Screen Recording he sees icons only, with no message saying why;
   `docs.json` is missing, which blocks the registry route this persona would arrive by.
 
