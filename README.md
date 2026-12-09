@@ -45,6 +45,7 @@ spoon.GridSwitcher.thumbW      = 320    -- thumbnail width
 spoon.GridSwitcher.thumbH      = 200    -- thumbnail height
 spoon.GridSwitcher.hiliteColor = {red=0.25, green=0.50, blue=1.00, alpha=0.92}
 spoon.GridSwitcher.snapTTL     = 8      -- seconds a cached preview stays fresh
+spoon.GridSwitcher.keepCells   = true   -- Cmd+Tab: a window keeps its grid cell until it closes
 spoon.GridSwitcher:start()
 ```
 

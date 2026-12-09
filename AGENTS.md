@@ -11,10 +11,10 @@ Nothing to build. The Spoon is the folder: `init.lua` plus this README.
 
 ## Test
 ```bash
-luac -p init.lua    # syntax (CI runs luac5.4 on Ubuntu, .github/workflows/ci.yml)
+luac -p init.lua             # syntax (CI runs luac5.4 on Ubuntu, .github/workflows/ci.yml)
+lua test/place_test.lua      # cell placement for keepCells, runs without Hammerspoon
 ```
-There are no automated behaviour tests: the switcher needs Hammerspoon, Accessibility and Screen
-Recording permissions on a Mac.
+Everything else needs Hammerspoon, Accessibility and Screen Recording permissions on a Mac.
 
 ## Run / verify a change in the real app
 ```bash
