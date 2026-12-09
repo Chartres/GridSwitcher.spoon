@@ -33,6 +33,7 @@ obj.cellColor    = {red=1, green=1, blue=1, alpha=0.06}
 obj.shiftRepeat  = 0.28
 obj.shiftDelay   = 0.35
 obj.snapTTL      = 8       -- seconds a cached snapshot stays fresh
+obj.keepCells    = false   -- Cmd+Tab grid: a window keeps its cell until it closes (default: front to back)
 
 -- internal state
 local canvas, wins, sel, session = nil, {}, 1, nil
@@ -41,6 +42,35 @@ local shiftTimer = nil
 local snapCache  = {}      -- [win id] = {img=hs.image, t=timestamp}
 local imgElem    = {}      -- [win index] = canvas element index of its image
 local refreshTmr = nil
+local cellSlots  = {}      -- keepCells: [cell] = window id, or false for a free cell
+
+-- Pure: given the previous cells and the window ids front to back, return the new cells.
+-- A live window keeps its cell, a closed one frees it, a new one takes the first free cell.
+-- Free cells are not drawn: later windows move up until a new window fills the gap.
+function obj._place(slots, ids)
+  local live, placed, out = {}, {}, {}
+  for _, id in ipairs(ids) do live[id] = true end
+  for i, id in ipairs(slots) do
+    if id and live[id] then out[i] = id; placed[id] = true else out[i] = false end
+  end
+  local free = 1
+  for _, id in ipairs(ids) do
+    if not placed[id] then
+      while out[free] do free = free + 1 end
+      out[free] = id
+    end
+  end
+  while #out > 0 and not out[#out] do out[#out] = nil end
+  return out
+end
+
+local function keepCells(ws)
+  local ids, byId, out = {}, {}, {}
+  for i, w in ipairs(ws) do ids[i] = w:id(); byId[ids[i]] = w end
+  cellSlots = obj._place(cellSlots, ids)
+  for _, id in ipairs(cellSlots) do if id then out[#out+1] = byId[id] end end
+  return out
+end
 
 local function cellW(self) return self.thumbW + self.cellPad*2 end
 local function cellH(self) return self.thumbH + self.titleH + self.cellPad*2 end
@@ -103,9 +133,10 @@ local function step(self, dir)
   drawHighlight(self)
 end
 
-local function showSwitcher(self, windows)
+local function showSwitcher(self, windows, prev)
   wins = windows
-  sel  = (#wins >= 2) and 2 or 1
+  sel  = 1
+  for i, w in ipairs(wins) do if w == prev then sel = i end end  -- start on the previous window
 
   local screen = hs.screen.mainScreen():frame()
   local maxCols = math.max(1, math.floor((screen.w * self.maxWFrac - self.margin*2) / cellW(self)))
@@ -245,8 +276,10 @@ function obj:start()
       closeSwitcher(false)
       local ws = (kind == 'cmd') and allWindows() or appWindows()
       if #ws == 0 then return true end
+      local prev = ws[2]
+      if kind == 'cmd' and self.keepCells then ws = keepCells(ws) end
       session = kind
-      showSwitcher(self, ws)
+      showSwitcher(self, ws, prev)
       if f.shift then sel = 1; step(self, -1) end
     else
       step(self, f.shift and -1 or 1)
