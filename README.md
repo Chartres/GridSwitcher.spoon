@@ -6,14 +6,16 @@ AltTab-style window switcher for [Hammerspoon](https://www.hammerspoon.org) — 
 
 ## Features
 
-- **Cmd+Tab** — switch between **all windows** (replaces the macOS app switcher)
-- **Option+Tab** — switch between **windows of the current app** (includes minimized)
+- **Cmd+Tab** — switch between **all windows** (replaces the macOS app switcher); running apps with no window (Finder first) follow the windows, and choosing one activates the app
+- **Cmd+`** — switch between **windows of the current app** (includes minimized); the stock macOS key for this, so Option+Tab stays free for your apps
 - **Shift+Tab** or **tap Shift** — step backwards; **hold Shift** to keep stepping
 - **Mouse support** — hover to select, click to switch
 - **Esc** — cancel
 - Grid layout with live window snapshots, app icon badges, and window titles
 - Snapshot caching + async refresh for fast open
-- Release Cmd/Option to focus the selected window (un-minimizes if needed)
+- Release Cmd to focus the selected window (un-minimizes if needed)
+- Opens on the display that holds the Dock, like the stock switcher (primary display when the Dock auto-hides)
+- Without Screen Recording permission the grid shows app icons and a line saying how to turn previews on
 
 ## Why GridSwitcher
 
@@ -33,7 +35,7 @@ hs.loadSpoon('GridSwitcher')
 spoon.GridSwitcher:start()
 ```
 
-4. Grant Hammerspoon **Accessibility** (to intercept Cmd+Tab) and **Screen Recording** (for window previews) in System Settings → Privacy & Security.
+4. Grant Hammerspoon **Accessibility** (to intercept Cmd+Tab and Cmd+`) and **Screen Recording** (for window previews) in System Settings → Privacy & Security.
 
 ## Configuration
 

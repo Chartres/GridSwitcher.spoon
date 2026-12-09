@@ -30,16 +30,16 @@ an app, GridSwitcher picks one window.
 - **Constraint:** speed. The grid must appear at once and the previews must be recognisable.
 - **Journey (manual):**
   1. Six or more standard windows open across at least four apps.
-  2. Hold Cmd, press Tab once: the grid opens on the main screen, the second window (the
+  2. Hold Cmd, press Tab once: the grid opens on the display with the Dock, the second window (the
      previous one) is highlighted.
   3. Press Tab twice more to move to the fourth preview; check its icon badge and title.
   4. Release Cmd.
 - **Done:** that one window is frontmost and focused, and he carries on typing in it.
 - **Watch for:** the first open after start shows app icons instead of previews until the
   async refresh lands (`snapTTL` 8 s cache); minimized windows are absent from Cmd+Tab
-  (they only appear under Option+Tab); an app with no open window (Finder with every window
-  closed) cannot be reached, unlike the stock switcher; with two displays the grid opens on
-  the main screen only.
+  (they only appear under Cmd+`); apps with no open window (Finder first) sit after the
+  windows and are activated on release; with the Dock auto-hidden the grid opens on the
+  primary display.
 
 ## P2 · The author — one app, many windows, one minimized
 
@@ -50,12 +50,11 @@ without the mouse.
 - **Constraint:** the minimized window must be in the list; nothing from other apps.
 - **Journey (manual):**
   1. Terminal frontmost, three Terminal windows, one minimized.
-  2. Hold Option, press Tab: the grid shows only Terminal windows, the minimized one last.
-  3. Tab to the minimized one; release Option.
+  2. Hold Cmd, press ` (the key above Tab): the grid shows only Terminal windows, the minimized one last.
+  3. Press ` to the minimized one; release Cmd.
 - **Done:** the minimized window is restored and focused.
 - **Watch for:** the minimized window's preview may be the app icon (no live snapshot of a
-  minimized window); Option+Tab is taken from every app while the Spoon runs, so an app that
-  uses Option+Tab itself loses it.
+  minimized window). Option+Tab is left to the app, as with the stock switcher.
 
 ## P3 · A Hammerspoon user leaving AltTab's free tier (hypothesis)
 
@@ -76,7 +75,8 @@ wants a previews grid without another menu-bar app.
   4. Hold Cmd, press Tab.
 - **Done:** the grid shows live previews of his windows, and he quits AltTab.
 - **Watch for:** the unzipped folder is named `GridSwitcher.spoon-main` and
-  must be renamed; without Screen Recording he sees icons only, with no message saying why;
+  must be renamed; without Screen Recording he sees icons and a line under the grid saying
+  how to turn previews on;
   `docs.json` is missing, which blocks the registry route this persona would arrive by.
 
 ## P4 · Overshoot — step back, use the mouse, or cancel
@@ -105,7 +105,7 @@ Fifteen windows open; Tab went one past the target, or he changed his mind.
 | Persona | Journey | Where it runs |
 |---------|---------|---------------|
 | P1 author | Cmd+Tab to one window | manual, AGENTS.md hand check |
-| P2 author | Option+Tab, minimized window | manual |
+| P2 author | Cmd+`, minimized window | manual |
 | P3 AltTab leaver | fresh install to first grid | manual, on a Mac without the Spoon |
 | P4 overshoot | Shift back, mouse, Esc | manual |
 
