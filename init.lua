@@ -2,8 +2,8 @@
 ---
 --- AltTab-style window switcher with a grid of live window previews.
 ---
---- * Cmd+Tab — switch between all windows
---- * Option+Tab — switch between windows of the current app
+--- * Cmd+Tab — switch between all windows, plus running apps with no window (Finder)
+--- * Cmd+` — switch between windows of the current app (the stock macOS key for it)
 --- * Shift+Tab / tap Shift — step backwards; hold Shift to keep stepping
 --- * Click or hover+release to pick with the mouse; Esc cancels
 ---
@@ -34,6 +34,7 @@ obj.shiftRepeat  = 0.28
 obj.shiftDelay   = 0.35
 obj.snapTTL      = 8       -- seconds a cached snapshot stays fresh
 obj.keepCells    = false   -- Cmd+Tab grid: a window keeps its cell until it closes (default: front to back)
+obj.noticeH      = 40      -- height of the "previews need Screen Recording" line
 
 -- internal state
 local canvas, wins, sel, session = nil, {}, 1, nil
@@ -62,6 +63,41 @@ function obj._place(slots, ids)
   end
   while #out > 0 and not out[#out] do out[#out] = nil end
   return out
+end
+
+-- Pure: which grid a key opens, or nil to let the key through. Like stock macOS: Cmd+Tab for
+-- all windows, Cmd+` for the current app. Option+Tab stays with the app that has focus.
+function obj._kind(key, f)
+  if not f.cmd or f.alt or f.ctrl then return nil end
+  if key == 'tab' then return 'cmd' end
+  if key == '`' then return 'app' end
+  return nil
+end
+
+-- Pure: apps = {{name=, pid=, bundleID=}}, shown = set of pids that already have a window cell.
+-- Returns the apps still missing a cell, Finder first, then by name (stock Cmd+Tab lists every
+-- running app; we have no recency for windowless apps).
+function obj._windowless(apps, shown)
+  local out = {}
+  for _, a in ipairs(apps) do if not shown[a.pid] then out[#out+1] = a end end
+  table.sort(out, function(x, y)
+    local fx, fy = x.bundleID == 'com.apple.finder', y.bundleID == 'com.apple.finder'
+    if fx ~= fy then return fx end
+    return (x.name or '') < (y.name or '')
+  end)
+  return out
+end
+
+-- Pure: screens = {{frame=, full=}} in hs.screen.allScreens() order (primary first). Stock
+-- Cmd+Tab opens on the display that holds the Dock: the one whose usable frame is cut at the
+-- bottom, left or right. No such display (Dock hidden) → the primary display.
+-- ponytail: an auto-hidden Dock is invisible to frame(); read the Dock's AX frame if that matters.
+function obj._dockScreen(screens)
+  for i, s in ipairs(screens) do
+    local f, F = s.frame, s.full
+    if f.x > F.x + 1 or f.x + f.w < F.x + F.w - 1 or f.y + f.h < F.y + F.h - 1 then return i end
+  end
+  return 1
 end
 
 local function keepCells(ws)
@@ -138,7 +174,11 @@ local function showSwitcher(self, windows, prev)
   sel  = 1
   for i, w in ipairs(wins) do if w == prev then sel = i end end  -- start on the previous window
 
-  local screen = hs.screen.mainScreen():frame()
+  local all, recs = hs.screen.allScreens(), {}
+  for i, s in ipairs(all) do recs[i] = {frame=s:frame(), full=s:fullFrame()} end
+  local screen = all[obj._dockScreen(recs)]:frame()
+  -- without Screen Recording, snapshots come back empty: say why under the grid
+  local notice = hs.screenRecordingState and not hs.screenRecordingState(false)
   local maxCols = math.max(1, math.floor((screen.w * self.maxWFrac - self.margin*2) / cellW(self)))
   local cols = math.min(#wins, maxCols)
   if #wins > cols then
@@ -148,7 +188,7 @@ local function showSwitcher(self, windows, prev)
   local rows = math.ceil(#wins / cols)
 
   local W = self.margin*2 + cols*cellW(self)
-  local H = self.margin*2 + rows*cellH(self)
+  local H = self.margin*2 + rows*cellH(self) + (notice and self.noticeH or 0)
 
   canvas = hs.canvas.new{
     x = screen.x + (screen.w - W)/2,
@@ -219,6 +259,15 @@ local function showSwitcher(self, windows, prev)
     }
   end
 
+  if notice then
+    n = n + 1
+    canvas[n] = {
+      type = 'text', textSize = 12, textColor = {white=1, alpha=0.7}, textAlignment = 'center',
+      text = 'No previews: turn on Hammerspoon in System Settings › Privacy & Security › Screen Recording, then relaunch Hammerspoon.',
+      frame = {x = self.margin, y = H - self.margin - self.noticeH + 6, w = W - self.margin*2, h = self.noticeH},
+    }
+  end
+
   canvas:mouseCallback(function(_, msg, id, _, _)
     local i = tonumber(tostring(id):match('^cell:(%d+)$'))
     if not i then return end
@@ -235,11 +284,31 @@ local function showSwitcher(self, windows, prev)
   asyncRefresh(self)
 end
 
+-- a running app with no window, dressed as a window for the grid; choosing it activates the app
+local function appCell(app)
+  local c = {}
+  function c:id() return 'app:' .. app:pid() end
+  function c:title() return app:name() end
+  function c:application() return app end
+  function c:snapshot() return nil end
+  function c:isMinimized() return false end
+  function c:focus() app:activate(true) end
+  return c
+end
+
 local function allWindows()
-  local out = {}
+  local out, shown, apps = {}, {}, {}
   for _, w in ipairs(hs.window.orderedWindows()) do
-    if w:isStandard() then out[#out+1] = w end
+    if w:isStandard() then
+      out[#out+1] = w
+      local a = w:application()
+      if a then shown[a:pid()] = true end
+    end
   end
+  for _, a in ipairs(hs.application.runningApplications()) do
+    if a:kind() == 1 then apps[#apps+1] = {name=a:name(), pid=a:pid(), bundleID=a:bundleID(), app=a} end
+  end
+  for _, r in ipairs(obj._windowless(apps, shown)) do out[#out+1] = appCell(r.app) end
   return out
 end
 
@@ -257,19 +326,15 @@ end
 
 --- GridSwitcher:start()
 --- Method
---- Starts the event taps that intercept Cmd+Tab and Option+Tab.
+--- Starts the event taps that intercept Cmd+Tab and Cmd+`.
 function obj:start()
-  local KC_TAB, KC_ESC = hs.keycodes.map['tab'], hs.keycodes.map['escape']
+  local KC_TAB, KC_ESC, KC_GRAVE = hs.keycodes.map['tab'], hs.keycodes.map['escape'], hs.keycodes.map['`']
 
   self._keyTap = hs.eventtap.new({hs.eventtap.event.types.keyDown}, function(ev)
     local kc = ev:getKeyCode()
     if kc == KC_ESC and session then closeSwitcher(false); return true end
-    if kc ~= KC_TAB then return false end
     local f = ev:getFlags()
-
-    local kind = nil
-    if f.cmd and not f.alt and not f.ctrl then kind = 'cmd'
-    elseif f.alt and not f.cmd and not f.ctrl then kind = 'alt' end
+    local kind = obj._kind((kc == KC_TAB and 'tab') or (kc == KC_GRAVE and '`') or nil, f)
     if not kind then return false end
 
     if session ~= kind then
@@ -291,7 +356,7 @@ function obj:start()
   local prevShift = false
   self._flagsTap = hs.eventtap.new({hs.eventtap.event.types.flagsChanged}, function(ev)
     local f = ev:getFlags()
-    if (session == 'cmd' and not f.cmd) or (session == 'alt' and not f.alt) then
+    if session and not f.cmd then
       closeSwitcher(true)
       prevShift = f.shift or false
       return false

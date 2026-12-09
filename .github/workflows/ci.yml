@@ -18,3 +18,4 @@ jobs:
       - run: sudo apt-get install -y -qq lua5.4
       - run: luac5.4 -p init.lua
       - run: lua5.4 test/place_test.lua
+      - run: lua5.4 test/stock_test.lua

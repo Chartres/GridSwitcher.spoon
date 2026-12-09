@@ -13,6 +13,7 @@ Nothing to build. The Spoon is the folder: `init.lua` plus this README.
 ```bash
 luac -p init.lua             # syntax (CI runs luac5.4 on Ubuntu, .github/workflows/ci.yml)
 lua test/place_test.lua      # cell placement for keepCells, runs without Hammerspoon
+lua test/stock_test.lua      # keys, windowless apps, display choice (stock-switcher parity)
 ```
 Everything else needs Hammerspoon, Accessibility and Screen Recording permissions on a Mac.
 
@@ -21,7 +22,9 @@ Everything else needs Hammerspoon, Accessibility and Screen Recording permission
 ln -sfn "$PWD" ~/.hammerspoon/Spoons/GridSwitcher.spoon
 ```
 Then in `~/.hammerspoon/init.lua`: `hs.loadSpoon('GridSwitcher'); spoon.GridSwitcher:start()`, and
-reload Hammerspoon. Check Cmd+Tab (all windows), Option+Tab (current app, minimized included),
+reload Hammerspoon. Check Cmd+Tab (all windows, then windowless apps with Finder first), Cmd+`
+(current app, minimized included), Option+Tab reaching the app, the grid on the Dock's display,
+the Screen Recording notice with the permission off,
 Shift stepping backwards, mouse hover and click, Esc.
 
 ## Release
